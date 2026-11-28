@@ -96,6 +96,11 @@ All screenshots use the built-in demo data. [How to refresh them](docs/screensho
   Hub shows the files you changed last: Files tells Pocket Core it can do both, so neither app
   needs to be told about it. Each is its own link (`pocket:search`, `pocket:widget`) that you can
   switch off, and each only ever sees the places you can open.
+- Attach a file you keep here to a note, a task or anything else in another Pocket app, from Pocket
+  Core's "Attach from Pocket": nothing is copied, the other app keeps the file's address
+  (`pocket://files/file/12`, opened at `/file/12`). The file's preview then shows what links to it
+  (*Linked from*), and so does a folder. *Copy link* on a file or folder gives the same address to
+  paste anywhere. Only your own files and the folders shared with you are listed.
 
 **Two doors**
 - The app on `PORT` (keep it private: LAN, VPN, Tailscale). With `PUBLIC_PORT` set, a second

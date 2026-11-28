@@ -186,6 +186,11 @@
 .viewer-text-bar { padding: 8px 12px; border-bottom: 1px solid var(--border); }
 .viewer-text pre { flex: 1; margin: 0; border-radius: 0; white-space: pre-wrap; word-break: break-word; font-size: 13px; background: var(--surface); }
 .viewer-text textarea { flex: 1; border: 0; border-radius: 0; font-family: var(--mono); font-size: 13px; resize: none; box-shadow: none !important; height: auto; }
+/* Linked from (Pocket Core): a quiet card in the viewer's corner, and under a folder's list. */
+.viewer-linked { position: absolute; left: 16px; bottom: 16px; z-index: 2; width: min(300px, calc(100% - 32px)); margin: 0 !important; padding: 10px 14px; border-radius: 10px; background: rgba(0, 0, 0, .55); color: #eee; --muted: #aaa; --line: rgba(255, 255, 255, .18); }
+.folder-linked a:hover { background: var(--hover); }
+.viewer-linked a:hover { background: rgba(255, 255, 255, .08); }
+.folder-linked { max-width: 520px; margin-top: 24px !important; }
 
 /* ---------- links, upload links, shared, starred ---------- */
 .link-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

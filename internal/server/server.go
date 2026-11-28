@@ -321,6 +321,18 @@ func (s *Server) Router() http.Handler {
 				// What Pocket Search and Pocket Hub ask every app (capabilities in links.go).
 				r.Get(strings.TrimPrefix(core.SearchPath, "/api/v1"), core.SearchHandler(s.pocketSearch))
 				r.Get(strings.TrimPrefix(core.WidgetPath, "/api/v1"), core.WidgetHandler(s.pocketWidget))
+				// Core's "Attach from Pocket" picker and "Linked from" (attach.go).
+				r.Get(strings.TrimPrefix(core.AttachPath, "/api/v1"), core.AttachHandler(s.pocketAttach))
+				r.Get(strings.TrimPrefix(core.AttachPath, "/api/v1")+"/{id}/thumb", s.pocketAttachThumb)
+				r.Get(strings.TrimPrefix(core.BacklinksPath, "/api/v1"), s.core.BacklinksHandler("files", func(r *http.Request) string {
+					if u := userFrom(r.Context()); u != nil {
+						return u.Email
+					}
+					return ""
+				}))
+				r.Get("/items", s.handleItemID)
+				r.Post("/items", s.handleMakeItemID)
+				r.Get("/items/{id}", s.handleItem)
 
 				r.Get("/clouds/providers", s.handleCloudProviders)
 				r.Get("/clouds/apps", s.handleCloudApps)
@@ -508,6 +520,8 @@ func (s *Server) registerWithCore(ctx context.Context) error {
 		Portable:  portable,
 		// What Pocket Search and Pocket Hub may ask (links.go); Register adds their pocket:* offers.
 		Capabilities: capabilities,
+		// pocket://files/file/12: what other apps attach or link to (attach.go).
+		Entities: entities,
 	}
 	if s.cfg.BaseURL != "" {
 		m.OIDC = &core.OIDCRequest{RedirectURIs: []string{s.cfg.BaseURL + "/api/v1/auth/oidc/callback"}}

@@ -44,14 +44,29 @@ func (s *Server) handleThumb(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err, "thumb")
 		return
 	}
+	size := 320
+	if n, err := strconv.Atoi(r.URL.Query().Get("size")); err == nil && n >= 64 && n <= 1600 {
+		size = n
+	}
+	s.serveThumb(w, r, abs, size)
+}
+
+// thumbable is whether a file name is a picture the app makes thumbnails of.
+func thumbable(name string, size int64) bool {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".jpg", ".jpeg", ".png", ".gif", ".webp":
+		return size <= thumbMaxSource
+	}
+	return false
+}
+
+// serveThumb answers a JPEG of the picture at abs, at most size pixels on
+// its longer side, from the cache when it has one.
+func (s *Server) serveThumb(w http.ResponseWriter, r *http.Request, abs string, size int) {
 	fi, err := os.Stat(abs)
 	if err != nil || fi.IsDir() {
 		http.NotFound(w, r)
 		return
-	}
-	size := 320
-	if n, err := strconv.Atoi(r.URL.Query().Get("size")); err == nil && n >= 64 && n <= 1600 {
-		size = n
 	}
 	ext := strings.ToLower(filepath.Ext(abs))
 	switch ext {

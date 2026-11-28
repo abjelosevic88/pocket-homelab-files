@@ -4,6 +4,7 @@ import { bytes, stamp } from '../lib/format'
 import type { Entry } from '../lib/types'
 import { FileGlyph, Icon } from './icons'
 import { Loading, useToast } from './ui'
+import { ItemLinkedFrom } from './Linked'
 
 const TEXT_MAX = 1024 * 1024
 
@@ -50,6 +51,7 @@ export function Preview({ space, entries, index, writable, onClose, onIndex, onS
         {kind === 'pdf' && <iframe key={src} src={src} title={e.name} />}
         {kind === 'text' && <TextView key={src} space={space} entry={e} writable={writable} onSaved={onSaved} />}
         {kind === 'none' && <div className="viewer-none"><FileGlyph name={e.name} mime={e.mime} isDir={false} size={72} /><p>No preview for this kind of file.</p><a className="btn primary" href={rawURL(space, e.path, true)}><Icon name="download" size={15} /> Download ({bytes(e.size)})</a></div>}
+        <ItemLinkedFrom space={space} path={e.path} kind="file" className="viewer-linked" />
         {index < entries.length - 1 && <button type="button" className="viewer-nav right" onClick={() => onIndex(index + 1)} aria-label="Next"><Icon name="chevronRight" size={26} /></button>}
       </div>
     </div>

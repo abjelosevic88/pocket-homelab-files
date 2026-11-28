@@ -17,6 +17,7 @@ import SendPage from './pages/Send'
 import Downloads from './pages/Downloads'
 import Requests from './pages/Requests'
 import Trash from './pages/Trash'
+import ItemPage from './pages/Item'
 import Settings from './pages/Settings'
 import PublicSend from './pages/PublicSend'
 import PublicRequest from './pages/PublicRequest'
@@ -49,6 +50,8 @@ function App() {
             <Route path="/downloads" element={<Downloads />} />
             <Route path="/requests" element={<Requests />} />
             <Route path="/trash" element={<Trash />} />
+            <Route path="/file/:id" element={<ItemPage />} />
+            <Route path="/folder/:id" element={<ItemPage />} />
             <Route path="*" element={<Navigate to="/f/home" replace />} />
           </Route>
         </Routes>

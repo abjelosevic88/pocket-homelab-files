@@ -21,6 +21,12 @@ Places are *spaces*: `home` (your files), `mount:<id>`, `share:<id>`. Paths insi
 | `GET /pocket/portable` | What Pocket Move may copy out and bring in |
 | `GET /pocket/search?q=&limit=` | For Pocket Search: the same search as `GET /search`, in the shape every Pocket app answers in → `{items: [{id: "<space>:<path>", title, snippet, kind: "file"\|"folder", date, url}]}`. `snippet` is the text found (plain, no marks) or where the file is (`My files/Papers`); `url` opens it in the app |
 | `GET /pocket/widget` | For Pocket Hub: the six files changed last in My files, your drives and the folders shared with you (not mounts) → `{line: "3 files changed today", metrics: [{label: "Files", value}, {label: "Space used", value}], items: [{id, title, detail: "today · Papers", url}], url}`. Read from the search index; the totals are the last ones counted for the sidebar |
+| `GET /pocket/attach?q=&kind=file&accept=&limit=&cursor=` | For Pocket Core's "Attach from Pocket" picker (link scope `pocket:attach`): your files, the newest first without words (My files, your drives, folders shared with you; not mounts), else what `GET /search` finds (mounts too); files only, in the types asked for (`accept=image/*,application/pdf`) → `{items: [{id, kind: "file", title, sub: "My files/Papers", mime, size, date, url: "/file/<id>", thumb}], next}`; `next` goes back as `cursor` |
+| `GET /pocket/attach/{id}/thumb` | A JPEG of at most 320 px of a picked picture (JPEG/PNG/GIF/WebP) |
+| `GET /pocket/backlinks?kind=file\|folder&id=` | What in your other Pocket apps links to one of your files or folders ("Linked from"), from Pocket Core |
+| `GET /items/{id}` | Where an address points (`{id, kind, space, path, name, is_dir, url}`); 404 when it is gone or you can no longer open it. The web app opens `/file/<id>` and `/folder/<id>` with it |
+| `GET /items?space=&path=` | The id a file or folder has (`{id: 0}` when nothing asked for it yet) |
+| `POST /items` `{space, path}` | Give a file or folder its address ("Copy link") → as `GET /items/{id}` |
 | `GET /fs/thumb?space=&path=&size=` | JPEG thumbnail of a JPEG/PNG/GIF/WebP |
 | `PUT /fs/upload?space=&path=<folder>&name=<name or sub/path>&conflict=rename\|overwrite\|skip\|fail&mtime=<ms>` | Body = the file |
 | `POST /fs/mkdir` `{space, path}` | New folder (parents too) |

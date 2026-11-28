@@ -397,7 +397,7 @@ func (s *Server) handleRename(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, e)
 }
 
-// followMove keeps shares and stars pointing at what moved.
+// followMove keeps shares, stars and item ids (pocket:// addresses) pointing at what moved.
 func (s *Server) followMove(ctx context.Context, from *vfs.Space, frel string, to *vfs.Space, trel string) {
 	if from.OwnerID != 0 && from.OwnerID == to.OwnerID {
 		s.store.MoveSharePaths(ctx, from.OwnerID, from.HomePath(frel), to.HomePath(trel))
@@ -409,6 +409,7 @@ func (s *Server) followMove(ctx context.Context, from *vfs.Space, frel string, t
 	} else {
 		s.store.DropStars(ctx, from.ID, frel)
 	}
+	s.store.MoveItemIDs(ctx, from.ID, from.OwnerID, frel, to.ID, to.OwnerID, trel)
 }
 
 type moveIn struct {

@@ -17,7 +17,7 @@ import (
 )
 
 // fakeCapCore is a Pocket Core that vouches for link tokens
-// pcx_<alice|bob>_<search|day|widget|capture|read|write> and remembers the
+// pcx_<alice|bob>_<search|day|widget|capture|attach|read|write> and remembers the
 // manifest Files registers with.
 type fakeCapCore struct {
 	*httptest.Server
@@ -29,7 +29,7 @@ func withCapCore(t *testing.T, s *Server) *fakeCapCore {
 	t.Helper()
 	fc := &fakeCapCore{}
 	scopes := map[string]string{"search": core.ScopeSearch, "day": core.ScopeDay, "widget": core.ScopeWidget, "capture": core.ScopeCapture,
-		"read": "files:read", "write": "files:write"}
+		"attach": core.ScopeAttach, "read": "files:read", "write": "files:write"}
 	fc.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {

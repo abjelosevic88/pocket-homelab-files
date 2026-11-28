@@ -29,9 +29,10 @@ var linkUses = []core.Use{
 	{App: "office", Scopes: []string{"office:open"}, Reason: "Offer “Open in Pocket Office” on Word, Excel and PowerPoint files, once Pocket Office can reach your files"},
 }
 
-// capabilities are what Pocket Search and Pocket Hub may ask here for a
-// person (docs/capabilities.md in pocket-homelab-core): one value for the
-// manifest, the routes and linkAllows. The answers are in capabilities.go.
+// capabilities are what Pocket Search, Pocket Hub and Core's "Attach from
+// Pocket" picker may ask here for a person (docs/capabilities.md and
+// docs/attach.md in pocket-homelab-core): one value for the manifest, the
+// routes and linkAllows. The answers are in capabilities.go and attach.go.
 //
 // No day: the app keeps no record of what happened. The index knows each
 // file's own date, and an upload keeps the date the file had on the device
@@ -40,6 +41,7 @@ var linkUses = []core.Use{
 var capabilities = core.Capabilities{
 	Search: &core.Searchable{What: "Your files and folders, by name and by the text inside documents", Kinds: []string{"file", "folder"}, Bangs: []string{"files", "file"}},
 	Widget: &core.Widget{Title: "Recent files", What: "The files changed last in My files, your drives and the folders shared with you, and how much My files holds"},
+	Attach: &core.Attachable{What: "Your files", Kinds: []string{"file"}},
 }
 
 type linkRoute struct {

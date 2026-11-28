@@ -29,6 +29,7 @@ Pocket Files registers with Core as `files` and offers these link scopes:
 
 | `pocket:search` | `GET /api/v1/pocket/search?q=&limit=` and nothing else: Pocket Search finds your files and folders by name and by the text inside ([search.md](search.md)) |
 | `pocket:widget` | `GET /api/v1/pocket/widget` and nothing else: Pocket Hub shows the files changed last |
+| `pocket:attach` | `GET /api/v1/pocket/attach` and `GET /api/v1/pocket/attach/{id}/thumb` and nothing else: Pocket Core's "Attach from Pocket" lists your files to pick one |
 
 Sends, upload links, shares, mounts, settings and tokens stay closed to links.
 

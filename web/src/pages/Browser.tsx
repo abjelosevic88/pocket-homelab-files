@@ -10,8 +10,9 @@ import { filesFromDrop, filesFromInput, useUploads } from '../lib/uploads'
 import type { Entry, Listing } from '../lib/types'
 import { FileGlyph, Icon, fileKind } from '../components/icons'
 import { setHere } from '../lib/here'
-import { type Anchor, Confirm, Empty, Loading, Menu, type MenuItem, MenuButton, Prompt, useIsMobile, useToast } from '../components/ui'
+import { type Anchor, Confirm, copyText, Empty, Loading, Menu, type MenuItem, MenuButton, Prompt, useIsMobile, useToast } from '../components/ui'
 import { Preview, previewKind } from '../components/Preview'
+import { ItemLinkedFrom, itemLink } from '../components/Linked'
 import { ShareDialog } from '../components/ShareDialog'
 import { FolderPicker } from '../components/FolderPicker'
 import { RequestDialog } from './Requests'
@@ -207,6 +208,11 @@ export default function Browser() {
     location.href = zipURL(space, list.map(e => e.path), list.length === 1 ? list[0].name : undefined)
   }
 
+  // An address other Pocket apps understand: paste it in a note or a task and it shows under the file's Linked from.
+  const copyLink = async (e: Entry) => {
+    try { const ok = await copyText(await itemLink(space, e.path)); toast(ok ? 'Link copied' : 'Could not copy the link', ok ? undefined : 'err') } catch (er) { toast((er as Error).message, 'err') }
+  }
+
   const crumbs = path.split('/').filter(Boolean)
   const spaceName = spaceInfo?.name || spaces.find(s => s.id === space)?.name || (space === 'home' ? 'My files' : 'Files')
   const isMount = space.startsWith('mount:')
@@ -220,6 +226,7 @@ export default function Browser() {
     items.push({ label: one && !one.is_dir ? 'Download' : 'Download as zip', icon: 'download', onSelect: () => download(list) })
     items.push({ label: 'Share…', icon: 'send', onSelect: () => setDialog({ kind: 'share', entries: list }) })
     if (one) items.push({ label: one.starred ? 'Remove star' : 'Star', icon: 'star', onSelect: () => star(one) })
+    if (one) items.push({ label: 'Copy link', icon: 'link', onSelect: () => copyLink(one) })
     items.push('sep')
     if (writable && one) items.push({ label: 'Rename', icon: 'edit', hint: 'F2', onSelect: () => setDialog({ kind: 'rename', entry: one }) })
     if (writable) items.push({ label: 'Move to…', icon: 'move', onSelect: () => setDialog({ kind: 'move', entries: list }) })
@@ -355,6 +362,7 @@ export default function Browser() {
         </div>
       )}
       {entries.length > 0 && view === 'grid' && data?.disk && <div className="grid-foot muted small"><DiskUsage disk={data.disk} /></div>}
+      {data && !results && path !== '/' && <ItemLinkedFrom space={space} path={path} kind="folder" className="folder-linked" />}
 
       {dragOver && <div className="drop-overlay"><div><Icon name="upload" size={36} /><h2>Drop to upload</h2><p>into <b>{folderName}</b></p></div></div>}
 
