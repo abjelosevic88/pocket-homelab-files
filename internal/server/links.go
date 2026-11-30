@@ -59,6 +59,9 @@ var linkRoutes = []linkRoute{
 	// search = the global names-and-contents search (Pocket Search shows your files beside the web)
 	{"GET", regexp.MustCompile(`^/api/v1/(spaces|stars|search|fs/(list|stat|raw|zip|search|thumb|usage))$`), "files:read"},
 	{"PUT", regexp.MustCompile(`^/api/v1/fs/upload$`), "files:write"},
+	// big files in pieces: the app's own (fs_chunks.go) and Nextcloud's over WebDAV (dav_chunks.go)
+	{"POST PUT DELETE", regexp.MustCompile(`^/api/v1/fs/uploads(/[^/]+(/finish)?)?$`), "files:write"},
+	{"PROPFIND PUT DELETE MKCOL MOVE", regexp.MustCompile(`^/remote\.php/dav/uploads/[^/]+(/.*)?$`), "files:write"},
 	{"POST", regexp.MustCompile(`^/api/v1/fs/(mkdir|move|copy|rename|delete|text)$`), "files:write"},
 }
 

@@ -29,6 +29,9 @@ Places are *spaces*: `home` (your files), `mount:<id>`, `share:<id>`. Paths insi
 | `POST /items` `{space, path}` | Give a file or folder its address ("Copy link") → as `GET /items/{id}` |
 | `GET /fs/thumb?space=&path=&size=` | JPEG thumbnail of a JPEG/PNG/GIF/WebP |
 | `PUT /fs/upload?space=&path=<folder>&name=<name or sub/path>&conflict=rename\|overwrite\|skip\|fail&mtime=<ms>` | Body = the file |
+| `POST /fs/uploads` `{space, path, name, size, conflict, mtime}` | Start a file sent in pieces (for proxies that cap a request, e.g. Cloudflare's 100 MB): `{id, chunk_mb}` |
+| `PUT /fs/uploads/{id}?offset=<bytes>` | Body = the next piece (up to `chunk_mb` MB): `{size}` stored so far; 409 `{size}` when the offset is off |
+| `POST /fs/uploads/{id}/finish` | Put the file in its folder once every byte is in (same answer as `PUT /fs/upload`); `DELETE /fs/uploads/{id}` gives up |
 | `POST /fs/mkdir` `{space, path}` | New folder (parents too) |
 | `POST /fs/rename` `{space, path, name}` | |
 | `POST /fs/move` / `POST /fs/copy` `{space, paths[], to_space, to_path, conflict}` | Per-item results `[{from, to, error}]` |

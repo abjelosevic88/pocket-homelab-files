@@ -34,7 +34,7 @@ Everything is an environment variable; every one has a default.
 | `MAX_SEND_MB` | `10240` | Largest send (all files together); `0` = no limit |
 | `MAX_SEND_DAYS` | `0` | Longest expiry in days; `0` also allows "never" |
 | `MAX_REQUEST_MB` | `0` | Largest file through an upload link (the link's own limit can be lower) |
-| `PUBLIC_CHUNK_MB` | `64` | Piece size for uploads through upload links (Cloudflare caps a request at 100 MB) |
+| `PUBLIC_CHUNK_MB` | `64` | Piece size for uploads in pieces: upload links and big files from the web app (Cloudflare caps a request at 100 MB) |
 
 ## Sign-in
 

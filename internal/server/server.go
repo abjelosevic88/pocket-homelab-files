@@ -163,6 +163,7 @@ func (s *Server) housekeeping(ctx context.Context) {
 			_ = os.Remove(u.Temp)
 			_ = s.store.DeleteUpload(ctx, u.ID)
 		}
+		s.cleanDAVUploads()
 		s.cleanThumbs()
 		_ = s.store.PurgeSessions(ctx)
 		select {
@@ -222,6 +223,8 @@ func (s *Server) Router() http.Handler {
 	r.Handle("/remote.php/webdav", http.HandlerFunc(s.handleDAV))
 	r.Handle("/remote.php/webdav/*", http.HandlerFunc(s.handleDAV))
 	r.Handle("/remote.php/dav/files/*", http.HandlerFunc(s.handleDAV))
+	// Nextcloud chunked uploads (dav_chunks.go): big files through a proxy that caps a request.
+	r.Handle("/remote.php/dav/uploads/*", http.HandlerFunc(s.handleDAVUploads))
 	r.Get("/status.php", s.handleNCStatus)
 
 	r.Route("/api/v1", func(r chi.Router) {
@@ -355,6 +358,11 @@ func (s *Server) Router() http.Handler {
 			r.Get("/fs/raw", s.handleRaw)
 			r.Get("/fs/zip", s.handleZip)
 			r.Put("/fs/upload", s.handleUpload)
+			// Big files in pieces (fs_chunks.go): a proxy may cap one request.
+			r.Post("/fs/uploads", s.handleStartFSUpload)
+			r.Put("/fs/uploads/{id}", s.handleFSUploadChunk)
+			r.Post("/fs/uploads/{id}/finish", s.handleFinishFSUpload)
+			r.Delete("/fs/uploads/{id}", s.handleCancelFSUpload)
 			// Pocket Move (move.go): the person's own files out and in.
 			r.Get("/export.zip", s.handleExportZip)
 			r.Post("/import", s.handleImportZip)

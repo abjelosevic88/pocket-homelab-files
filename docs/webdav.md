@@ -18,6 +18,23 @@ Those two names are reserved at the top of your home. Deleting through WebDAV mo
 trash (your own, or the owner's for a share); in a mount it deletes for good. WebDAV never accepts the
 browser's session cookie, only explicit credentials.
 
+### Big files behind Cloudflare (or another proxy with a size cap)
+
+Cloudflare refuses any single request over 100 MB (HTTP 413) on its Free and Pro plans, Cloudflare
+Tunnel included, and a plain WebDAV `PUT` sends the whole file in one request. Three ways round it:
+
+- **A client that sends files in pieces.** Pocket Files speaks Nextcloud's chunked uploads at
+  `/remote.php/dav/uploads/<user>/` (`MKCOL` a folder, `PUT` the pieces, `MOVE …/.file` to the
+  target), so these work through Cloudflare with any file size:
+  - **rclone**: `type = webdav`, `vendor = nextcloud`,
+    `url = https://files.example.com/remote.php/dav/files/<user name>/`, and
+    `nextcloud_chunk_size = 50M` (rclone's default is 10M; anything under 100M).
+  - **Nextcloud desktop app** (and the Nextcloud phone apps): sign in with the server address.
+- **Skip the proxy for WebDAV**: use the address on your own network or over a VPN (Tailscale,
+  WireGuard), or a second DNS name that is not proxied by Cloudflare (grey cloud). Finder, Windows
+  Explorer and most phone apps only send files in one piece, so this is the way for them.
+- **Upload through the web app**: it sends files over 64 MB in pieces on its own.
+
 ## For other Pocket apps (through Pocket Core)
 
 Pocket Files registers with Core as `files` and offers these link scopes:
@@ -25,7 +42,7 @@ Pocket Files registers with Core as `files` and offers these link scopes:
 | Scope | Allows |
 | :--- | :--- |
 | `files:read` | WebDAV `GET HEAD OPTIONS PROPFIND`; API `GET /api/v1/spaces`, `/stars`, `/fs/list`, `/fs/stat`, `/fs/raw`, `/fs/zip`, `/fs/search`, `/fs/thumb`, `/fs/usage` |
-| `files:write` | WebDAV `PUT DELETE MKCOL MOVE COPY PROPPATCH LOCK UNLOCK`; API `PUT /fs/upload`, `POST /fs/mkdir|move|copy|rename|delete|text` |
+| `files:write` | WebDAV `PUT DELETE MKCOL MOVE COPY PROPPATCH LOCK UNLOCK` (and pieces under `/remote.php/dav/uploads/`); API `PUT /fs/upload`, `POST|PUT|DELETE /fs/uploads…`, `POST /fs/mkdir|move|copy|rename|delete|text` |
 
 | `pocket:search` | `GET /api/v1/pocket/search?q=&limit=` and nothing else: Pocket Search finds your files and folders by name and by the text inside ([search.md](search.md)) |
 | `pocket:widget` | `GET /api/v1/pocket/widget` and nothing else: Pocket Hub shows the files changed last |
