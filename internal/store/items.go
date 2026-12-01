@@ -84,3 +84,23 @@ func (s *Store) MoveItemIDs(ctx context.Context, fromSpace string, fromOwner int
 	}
 	_, _ = s.DB.ExecContext(ctx, q, args...)
 }
+
+// ItemIDsIn are the ids a person already has in one place, by path (one
+// query, for listing a whole home).
+func (s *Store) ItemIDsIn(ctx context.Context, uid int64, space string) (map[string]int64, error) {
+	rows, err := s.DB.QueryContext(ctx, `SELECT path, id FROM item_ids WHERE user_id = ? AND space = ?`, uid, space)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]int64{}
+	for rows.Next() {
+		var p string
+		var id int64
+		if err := rows.Scan(&p, &id); err != nil {
+			return nil, err
+		}
+		out[p] = id
+	}
+	return out, rows.Err()
+}

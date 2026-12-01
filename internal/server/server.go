@@ -321,6 +321,8 @@ func (s *Server) Router() http.Handler {
 
 				r.Get("/backup", s.handleBackup)
 				r.Get(strings.TrimPrefix(core.PortablePath, "/api/v1"), portable.Handler())
+				// Pocket Insights: the files' metadata only, never their contents (records.go).
+				r.Get(strings.TrimPrefix(core.RecordsPath, "/api/v1"), s.recordsHandler())
 				// What Pocket Search and Pocket Hub ask every app (capabilities in links.go).
 				r.Get(strings.TrimPrefix(core.SearchPath, "/api/v1"), core.SearchHandler(s.pocketSearch))
 				r.Get(strings.TrimPrefix(core.WidgetPath, "/api/v1"), core.WidgetHandler(s.pocketWidget))
@@ -523,7 +525,7 @@ func (s *Server) registerWithCore(ctx context.Context) error {
 		Icon:        "/favicon.svg", Version: Version,
 		URL: s.cfg.CoreAppURL, PublicURL: s.cfg.BaseURL, HealthPath: "/healthz", EnvPrefix: "FILES",
 		Publishes: []string{"files.uploaded", "files.deleted", "files.shared", "files.send_created", "files.send_downloaded", "files.request_received"},
-		Offers:    linkOffers,
+		Offers:    append(append([]core.Offer(nil), linkOffers...), records.Offer()),
 		Uses:      linkUses,
 		Portable:  portable,
 		// What Pocket Search and Pocket Hub may ask (links.go); Register adds their pocket:* offers.
