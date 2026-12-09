@@ -92,6 +92,8 @@ All screenshots use the built-in demo data. [How to refresh them](docs/screensho
   Big files go up in pieces from the web app and from clients that speak Nextcloud's chunked
   uploads (rclone `vendor = nextcloud`, the Nextcloud apps), so they get through Cloudflare's 100 MB
   cap ([big files behind a proxy](docs/webdav.md#big-files-behind-cloudflare-or-another-proxy-with-a-size-cap)).
+  Through Pocket Core's remote access the web app sends 8 MB pieces, so the progress bar moves on a
+  slow link, and a dropped piece is tried again for about five minutes before the upload gives up.
 - With Pocket Core, other Pocket apps keep their files here instead of in Nextcloud: Pocket Office
   opens and saves documents, Pocket Documents files its archive, through the `files:read` and
   `files:write` links each person can switch off. [WebDAV and apps](docs/webdav.md).

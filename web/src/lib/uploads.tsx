@@ -27,25 +27,41 @@ const PARALLEL = 3
 // request (Cloudflare: 100 MB), and a dropped piece is sent again, not the file.
 const CHUNKED_FROM = 64 << 20
 
+// Through Pocket Core's remote access (encrypted relay) a service worker reads
+// each request whole and the page sends it over a WebSocket, so the browser never
+// reports upload progress and the link is often slow: send small pieces there,
+// so the bar moves piece by piece and a dropped connection loses little.
+const TUNNEL_PIECE = 8 << 20
+function tunnelled(): boolean {
+  try { return !!navigator.serviceWorker?.controller?.scriptURL.includes('/__pocket/') } catch { return false }
+}
+// A dropped piece is tried again for about five minutes before the upload gives up.
+const RETRIES = 12
+const backoff = (n: number) => Math.min(30, 2 ** n) * 1000
+
 async function uploadInPieces(job: UploadJob, file: File, conflict: string, onProgress: (sent: number) => void, signal: AbortSignal) {
   const start = await api.post<{ id: string; chunk_mb: number }>(`${V1}/fs/uploads`, { space: job.space, path: job.dir, name: job.name, size: file.size, conflict, mtime: file.lastModified || undefined })
-  const step = Math.max(1, Math.min(start.chunk_mb || 64, 90)) << 20
+  const tunnel = tunnelled()
+  const step = tunnel ? TUNNEL_PIECE : Math.max(1, Math.min(start.chunk_mb || 64, 90)) << 20
   const base = `${V1}/fs/uploads/${encodeURIComponent(start.id)}`
   try {
     let offset = 0, tries = 0
     while (offset < file.size) {
+      if (signal.aborted) throw new ApiError(0, 'cancelled')
       const end = Math.min(offset + step, file.size)
       try {
-        const res = await putWithProgress(`${base}${qs({ offset })}`, file.slice(offset, end), n => onProgress(offset + n), signal)
+        const res = await putWithProgress(`${base}${qs({ offset })}`, file.slice(offset, end), tunnel ? undefined : n => onProgress(offset + n), signal)
         offset = Number(res.size ?? end)
+        onProgress(offset)
         tries = 0
       } catch (e) {
         if (signal.aborted) throw e
         const err = e as ApiError
         // the server says where it is: carry on from there
-        if (err.status === 409 && typeof err.data?.size === 'number') { offset = err.data.size as number; continue }
-        if ((err.status === 0 || err.status >= 500 || err.status === 408 || err.status === 429) && ++tries <= 4) {
-          await new Promise(r => setTimeout(r, 1000 * 2 ** tries))
+        if (err.status === 409 && typeof err.data?.size === 'number') { offset = err.data.size as number; onProgress(offset); continue }
+        if ((err.status === 0 || err.status >= 500 || err.status === 408 || err.status === 429) && ++tries <= RETRIES) {
+          onProgress(offset)
+          await new Promise(r => setTimeout(r, backoff(tries)))
           continue
         }
         throw e
@@ -75,7 +91,7 @@ export function UploadProvider({ children }: { children: React.ReactNode }) {
       const abort = new AbortController()
       job.abort = abort
       patch(job.id, { state: 'uploading', abort })
-      const send = file.size > CHUNKED_FROM
+      const send = file.size > (tunnelled() ? TUNNEL_PIECE : CHUNKED_FROM)
         ? uploadInPieces(job, file, conflict, n => patch(job.id, { sent: n }), abort.signal)
         : putWithProgress(`${V1}/fs/upload${qs({ space: job.space, path: job.dir, name: job.name, conflict, mtime: file.lastModified || undefined })}`, file, n => patch(job.id, { sent: n }), abort.signal)
       send
