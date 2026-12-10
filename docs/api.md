@@ -15,6 +15,7 @@ Places are *spaces*: `home` (your files), `mount:<id>`, `share:<id>`. Paths insi
 | `GET /fs/list?space=&path=&hidden=` | `{space, path, entry, entries[], writable}`; entries carry `starred` and (home) `shared` |
 | `GET /fs/stat?space=&path=` | One entry |
 | `GET /fs/raw?space=&path=&dl=1` | The file (ranges; `dl=1` as attachment) |
+| `GET /fs/raw?space=&path=&as=text` | The file's readable text (`text/plain`): text files as they are (first 500 KiB), PDF, DOCX/XLSX/PPTX, OpenDocument and EPUB extracted like the search index; 422 with a reason for scans, pictures and other binaries. Pocket Core's `pocket_files_read_text` asks for this |
 | `GET /fs/zip?space=&path=…&path=…&name=` | Zip of files and folders, streamed |
 | `GET /export.zip` | All of My files as one zip, streamed (Pocket Move; not mounts or shares) |
 | `POST /import` | Multipart `file` = a zip, unpacked into `Moved in YYYY-MM-DD` in My files; files already there with the same content are skipped (Pocket Move) |

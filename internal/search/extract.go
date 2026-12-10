@@ -32,6 +32,10 @@ var plainExt = map[string]bool{
 
 var officeExt = map[string]bool{"docx": true, "xlsx": true, "pptx": true, "odt": true, "ods": true, "odp": true, "epub": true, "pages": false}
 
+// Document reports whether a file is a document whose text has to be taken out of it (PDF,
+// Office, OpenDocument, EPUB) rather than read as it is.
+func Document(ext string) bool { return ext == "pdf" || officeExt[ext] }
+
 // Readable reports whether a file's text is worth reading (by type, and not absurdly large).
 func Readable(ext string, size int64) bool {
 	switch {

@@ -195,6 +195,10 @@ func (s *Server) handleRaw(w http.ResponseWriter, r *http.Request) {
 	if sp.File != "" {
 		name = sp.File
 	}
+	if r.URL.Query().Get("as") == "text" {
+		serveText(w, r, f, name)
+		return
+	}
 	serveFile(w, r, f, fi, name, queryBool(r, "dl"))
 }
 
